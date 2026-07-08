@@ -18,10 +18,12 @@ from typing import Any
 from fastmcp.server.dependencies import get_http_headers
 from fastmcp.server.middleware import Middleware
 
-from .mcp_server_models import CHAT_ID_HEADER, PERSONA_ID_HEADER
-
 WEB_CLIENT_ID_METADATA_KEY = "web_client_id"
 
+# The identity headers that `BasePersona.get_mcp_settings()` adds to every HTTP
+# MCP server, so that a tool call can be traced back to the calling persona
+CHAT_ID_HEADER = "X-Jupyter-Chat-Id"
+PERSONA_ID_HEADER = "X-JupyterAI-Persona-Id"
 
 class ClientRoutingMiddleware(Middleware):
     """

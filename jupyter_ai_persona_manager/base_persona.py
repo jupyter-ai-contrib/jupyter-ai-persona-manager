@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Any, Optional
 
 from jupyterlab_chat.models import Message, NewMessage, User
 from jupyterlab_chat.utils import find_mentions
-from jupyter_mcp_manager import McpSettings
+from jupyter_mcp_manager import HttpHeader, McpServerHttp, McpSettings
 from pydantic import BaseModel
 from traitlets import MetaHasTraits
 from traitlets.config import LoggingConfigurable
@@ -24,19 +24,13 @@ from .awareness_models import (
     SettingConfiguration,
     Usage,
 )
+from .client_routing import CHAT_ID_HEADER, PERSONA_ID_HEADER
 from .doc_markers import (
     mark_consumer_api,
     mark_optional,
     mark_recommended,
     mark_required,
     mark_subclass_api,
-)
-from .mcp_server_models import (
-    CHAT_ID_HEADER,
-    PERSONA_ID_HEADER,
-    HttpHeader,
-    McpServerHttp,
-    McpSettings,
 )
 from .persona_events import PersonaSessionState
 from .auth_manager import PersonaAuthManager, PersonaAuthSpec, PersonaNotAuthenticated

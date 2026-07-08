@@ -7,8 +7,8 @@ from unittest.mock import patch
 import pytest
 from jupyterlab_commands_toolkit.tools import target_client_id
 
-from jupyter_ai_persona_manager.client_routing import ClientRoutingMiddleware
-from jupyter_ai_persona_manager.mcp_server_models import (
+from jupyter_ai_persona_manager.client_routing import (
+    ClientRoutingMiddleware,
     CHAT_ID_HEADER,
     PERSONA_ID_HEADER,
 )
