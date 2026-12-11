@@ -18,7 +18,7 @@ from typing import Any
 from fastmcp.server.dependencies import get_http_headers
 from fastmcp.server.middleware import Middleware
 
-from .mcp_server_models import CHAT_ID_HEADER, PERSONA_ID_HEADER
+from .mcp_headers import CHAT_ID_HEADER, PERSONA_ID_HEADER
 
 WEB_CLIENT_ID_METADATA_KEY = "web_client_id"
 
