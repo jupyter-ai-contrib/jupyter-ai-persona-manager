@@ -24,7 +24,6 @@ from .awareness_models import (
     SettingConfiguration,
     Usage,
 )
-from .client_routing import CHAT_ID_HEADER, PERSONA_ID_HEADER
 from .doc_markers import (
     mark_consumer_api,
     mark_optional,
@@ -32,6 +31,7 @@ from .doc_markers import (
     mark_required,
     mark_subclass_api,
 )
+from .mcp_headers import CHAT_ID_HEADER, PERSONA_ID_HEADER
 from .persona_events import PersonaSessionState
 from .auth_manager import PersonaAuthManager, PersonaAuthSpec, PersonaNotAuthenticated
 
