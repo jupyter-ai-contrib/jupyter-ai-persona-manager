@@ -195,7 +195,14 @@ class PersonaManagerExtension(ExtensionApp):
             return
 
         self.log.info(f"Chat '{chat_id}' stopped. Shutting down persona manager.")
-        task = self.event_loop.create_task(self._stop_persona_manager(chat_id))
+        # PATCH(jupyter-ai stall fix): capture the instance now. If the room is
+        # recreated before this task runs, init will have replaced the dict entry
+        # with a newer manager; the stop task must shut down the captured (old)
+        # instance only, never the replacement.
+        stale_manager = persona_managers[chat_id]
+        task = self.event_loop.create_task(
+            self._stop_persona_manager(chat_id, expected=stale_manager)
+        )
         self._stopping_chats[chat_id] = task
     
     def _init_persona_manager(
@@ -237,11 +244,14 @@ class PersonaManagerExtension(ExtensionApp):
         finally:
             return persona_manager
     
-    async def _stop_persona_manager(self, chat_id: str) -> None:
+    async def _stop_persona_manager(self, chat_id: str, expected=None) -> None:
         """Shuts down personas for a chat and removes it from settings."""
         async with self._stop_lock:
             persona_managers = self.serverapp.web_app.settings['jupyter-ai']['persona-managers']
-            persona_manager = persona_managers.get(chat_id)
+            # PATCH(jupyter-ai stall fix): when called from a chat-stop task,
+            # shut down the captured instance even if a room recreate replaced
+            # the dict entry with a newer manager in the meantime.
+            persona_manager = expected if expected is not None else persona_managers.get(chat_id)
             if persona_manager is None:
                 return
 
@@ -262,7 +272,17 @@ class PersonaManagerExtension(ExtensionApp):
             except Exception as e:
                 self.log.exception(f"Error shutting down persona manager for chat '{chat_id}'.")
             finally:
-                persona_managers.pop(chat_id, None)
+                # PATCH(jupyter-ai stall fix): only remove the dict entry if it
+                # still refers to the instance we shut down; a newer manager
+                # (from a room recreate) must survive.
+                if persona_managers.get(chat_id) is persona_manager:
+                    persona_managers.pop(chat_id, None)
+                else:
+                    self.log.info(
+                        "PATCH: persona manager for chat %s was replaced by a "
+                        "newer instance during stop; leaving dict entry in place",
+                        chat_id,
+                    )
                 self._stopping_chats.pop(chat_id, None)
     
     async def stop_extension(self):
